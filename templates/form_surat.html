@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %} — Form Surat {{ jenis|capitalize }}{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i></a>
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  {% if jenis == 'masuk' %}
+    <a href="{{ url_for('surat_masuk_page') }}">Surat Masuk</a>
+  {% else %}
+    <a href="{{ url_for('surat_keluar_page') }}">Surat Keluar</a>
+  {% endif %}
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  <span class="current">Tambah Surat</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">
+      <i class="fas {% if jenis=='masuk' %}fa-inbox{% else %}fa-paper-plane{% endif %}" style="color:var(--gold-500);font-size:20px"></i>
+      Tambah Surat {{ 'Masuk' if jenis=='masuk' else 'Keluar' }}
+    </h1>
+    <p class="page-subtitle">Isi formulir di bawah untuk menambahkan data surat</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:760px">
+  <div class="card-header">
+    <div class="card-title"><i class="fas fa-edit"></i> Formulir Surat {{ 'Masuk' if jenis=='masuk' else 'Keluar' }}</div>
+  </div>
+  <div class="card-body">
+    <form method="POST" enctype="multipart/form-data">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Nomor Surat *</label>
+          <input type="text" name="nomor" class="form-control" required
+            placeholder="Contoh: SM/001/LDK-ER/I/2025"
+            value="{{ data.nomor if data else '' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal *</label>
+          <input type="date" name="tanggal" class="form-control" required
+            value="{{ data.tanggal if data else '' }}">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Perihal *</label>
+          <input type="text" name="perihal" class="form-control" required
+            placeholder="Isi perihal surat"
+            value="{{ data.perihal if data else '' }}">
+        </div>
+        {% if jenis == 'masuk' %}
+        <div class="form-group">
+          <label class="form-label">Pengirim *</label>
+          <input type="text" name="pengirim" class="form-control" required
+            placeholder="Nama pengirim / instansi"
+            value="{{ data.pengirim if data else '' }}">
+        </div>
+        {% else %}
+        <div class="form-group">
+          <label class="form-label">Tujuan *</label>
+          <input type="text" name="tujuan" class="form-control" required
+            placeholder="Tujuan surat"
+            value="{{ data.tujuan if data else '' }}">
+        </div>
+        {% endif %}
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-control">
+            {% if jenis == 'masuk' %}
+              <option value="Menunggu">Menunggu</option>
+              <option value="Diproses">Diproses</option>
+              <option value="Selesai">Selesai</option>
+            {% else %}
+              <option value="Draf">Draf</option>
+              <option value="Terkirim">Terkirim</option>
+            {% endif %}
+          </select>
+        </div>
+        <div class="form-group">
+        <label for="file_bukti">Upload File Bukti (PDF/JPG/PNG):</label>
+        <input type="file" name="file_bukti" id="file_bukti" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+    </div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;gap:12px;">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save"></i> Simpan
+        </button>
+        <a href="{{ url_for('surat_masuk_page' if jenis=='masuk' else 'surat_keluar_page') }}" class="btn btn-secondary">
+          <i class="fas fa-arrow-left"></i> Batal
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

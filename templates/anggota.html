@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %} — Data Anggota{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i></a>
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  <span class="current">Data Anggota</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title"><i class="fas fa-users" style="color:var(--gold-500);font-size:20px"></i> Data Anggota</h1>
+    <p class="page-subtitle">Kelola data keanggotaan LDK El Rahma</p>
+  </div>
+  <a href="{{ url_for('tambah_anggota') }}" class="btn btn-primary">
+    <i class="fas fa-user-plus"></i> Tambah Anggota
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><i class="fas fa-id-card"></i> Daftar Anggota</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <div style="position:relative;">
+        <i class="fas fa-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px"></i>
+        <input type="text" id="tableSearch" placeholder="Cari anggota..." class="form-control" style="padding-left:32px;height:36px;font-size:13px;width:200px">
+      </div>
+      <span class="badge badge-gold">{{ anggota_list|length }} anggota</span>
+    </div>
+  </div>
+  <div class="card-body" style="padding:0">
+    {% if anggota_list %}
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nama</th>
+            <th>NIM</th>
+            <th>Divisi / Jabatan</th>
+            <th>Angkatan</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in anggota_list %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:32px;height:32px;background:linear-gradient(135deg,var(--gold-500),var(--brown-500));border-radius:50%;display:grid;place-items:center;color:var(--brown-900);font-size:12px;font-weight:700;flex-shrink:0">
+                  {{ a.nama[0] }}
+                </div>
+                <span style="font-weight:600">{{ a.nama }}</span>
+              </div>
+            </td>
+            <td><span class="sert-nomor">{{ a.nim }}</span></td>
+            <td class="text-muted">{{ a.divisi }}</td>
+            <td class="text-muted">{{ a.angkatan }}</td>
+            <td>
+              <span class="badge {% if a.status=='Aktif' %}badge-success{% else %}badge-default{% endif %}">
+                {{ a.status }}
+              </span>
+            </td>
+            <td>
+              <a href="{{ url_for('hapus_anggota', id=a.id) }}" class="btn btn-danger btn-sm btn-delete">
+                <i class="fas fa-trash"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-users"></i>
+      <p>Belum ada data anggota</p>
+      <span>Klik tombol "+ Tambah Anggota" untuk menambahkan data</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

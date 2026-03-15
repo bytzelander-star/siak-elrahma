@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIAK El Rahma{% block title %}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <i class="fas fa-mosque"></i>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">El Rahma</span>
+      <span class="brand-sub">SIAK LDK</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Utama</div>
+    <a href="{{ url_for('dashboard') }}" class="nav-item {% if active=='dashboard' %}active{% endif %}">
+      <i class="fas fa-th-large"></i>
+      <span>Dashboard</span>
+    </a>
+
+    <div class="nav-section-label">Administrasi</div>
+    <div class="nav-group {% if active=='surat' %}open{% endif %}">
+      <div class="nav-item nav-group-toggle {% if active=='surat' %}active{% endif %}">
+        <i class="fas fa-envelope"></i>
+        <span>Surat-Menyurat</span>
+        <i class="fas fa-chevron-down nav-arrow"></i>
+      </div>
+      <div class="nav-sub">
+        <a href="{{ url_for('surat_masuk_page') }}" class="nav-sub-item {% if request.endpoint=='surat_masuk_page' %}active{% endif %}">
+          <i class="fas fa-inbox"></i> Surat Masuk
+        </a>
+        <a href="{{ url_for('surat_keluar_page') }}" class="nav-sub-item {% if request.endpoint=='surat_keluar_page' %}active{% endif %}">
+          <i class="fas fa-paper-plane"></i> Surat Keluar
+        </a>
+      </div>
+    </div>
+
+    <a href="{{ url_for('agenda_page') }}" class="nav-item {% if active=='agenda' %}active{% endif %}">
+      <i class="fas fa-calendar-alt"></i>
+      <span>Kalender Agenda</span>
+    </a>
+
+    <a href="{{ url_for('sertifikat_page') }}" class="nav-item {% if active=='sertifikat' %}active{% endif %}">
+      <i class="fas fa-certificate"></i>
+      <span>Nomor Sertifikat</span>
+    </a>
+
+    <a href="{{ url_for('proposal_page') }}" class="nav-item {% if active=='proposal' %}active{% endif %}">
+      <i class="fas fa-file-alt"></i>
+      <span>Data Proposal</span>
+    </a>
+
+    <div class="nav-section-label">Organisasi</div>
+    <a href="{{ url_for('anggota_page') }}" class="nav-item {% if active=='anggota' %}active{% endif %}">
+      <i class="fas fa-users"></i>
+      <span>Data Anggota</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="ayat-quran">
+      <i class="fas fa-book-open"></i>
+      <span>"وَادْعُ إِلَىٰ سَبِيلِ رَبِّكَ"</span>
+    </div>
+  </div>
+</aside>
+
+<!-- Overlay for mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Main Content -->
+<div class="main-wrapper">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="page-breadcrumb">
+        {% block breadcrumb %}{% endblock %}
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-date">
+        <i class="fas fa-calendar-day"></i>
+        <span id="currentDate"></span>
+      </div>
+      <div class="topbar-user">
+        <div class="user-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <span>Admin LDK</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash-msg flash-{{ category }}">
+            <i class="fas {% if category=='success' %}fa-check-circle{% elif category=='info' %}fa-info-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+            {{ message }}
+            <button class="flash-close" onclick="this.parentElement.remove()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Page Content -->
+  <main class="page-content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %} — Tambah Agenda{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i></a>
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  <a href="{{ url_for('agenda_page') }}">Agenda</a>
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  <span class="current">Tambah Agenda</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title"><i class="fas fa-calendar-plus" style="color:var(--gold-500);font-size:20px"></i> Tambah Agenda</h1>
+    <p class="page-subtitle">Tambahkan kegiatan baru ke kalender</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:760px">
+  <div class="card-header">
+    <div class="card-title"><i class="fas fa-edit"></i> Formulir Agenda</div>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Judul Agenda *</label>
+          <input type="text" name="judul" class="form-control"
+          value="{% if data %}{{ data.judul }}{% endif %}" required placeholder="Nama kegiatan">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal *</label>
+          <input type="date" name="tanggal" class="form-control" value="{% if data %}{{ data.tanggal }}{% endif %}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Waktu *</label>
+          <input type="time" name="waktu" class="form-control" value="{% if data %}{{ data.waktu }}{% endif %}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tempat *</label>
+          <input type="text" name="tempat" class="form-control" value="{% if data %}{{ data.tempat }}{% endif %}" required placeholder="Lokasi kegiatan">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kategori</label>
+          <select name="kategori" class="form-control">
+            <option value="Kajian" {% if data and data.kategori == 'Kajian' %}selected{% endif %}>Kajian</option>
+            <option value="Rapat" {% if data and data.kategori == 'Rapat' %}selected{% endif %}>Rapat</option>
+            <option value="Event" {% if data and data.kategori == 'Event' %}selected{% endif %}>Event</option>
+            <option value="Sosial" {% if data and data.kategori == 'Sosial' %}selected{% endif %}>Sosial</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Deskripsi</label>
+          <textarea name="deskripsi" class="form-control" rows="3" placeholder="Keterangan tambahan...">{% if data %}{{ data.deskripsi }}{% endif %}</textarea>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;gap:12px">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"> </i>{% if mode == 'edit' %}Simpan Perubahan{% else %}Tambahkan Agenda{% endif %}</button>
+        <a href="{{ url_for('agenda_page') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

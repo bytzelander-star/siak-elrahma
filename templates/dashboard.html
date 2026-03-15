@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% block title %} — Dashboard{% endblock %}
+{% block breadcrumb %}
+  <i class="fas fa-home"></i>
+  <span class="current">Dashboard</span>
+{% endblock %}
+
+{% block content %}
+<!-- Greeting -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Selamat Datang, Admin 👋</h1>
+    <p class="page-subtitle">Sistem Informasi Administrasi — Lembaga Dakwah Kampus El Rahma</p>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon gold"><i class="fas fa-inbox"></i></div>
+    <div>
+      <div class="stat-value" data-target="{{ stats.surat_masuk }}">{{ stats.surat_masuk }}</div>
+      <div class="stat-label">Surat Masuk</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon brown"><i class="fas fa-paper-plane"></i></div>
+    <div>
+      <div class="stat-value" data-target="{{ stats.surat_keluar }}">{{ stats.surat_keluar }}</div>
+      <div class="stat-label">Surat Keluar</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon amber"><i class="fas fa-calendar-alt"></i></div>
+    <div>
+      <div class="stat-value" data-target="{{ stats.agenda }}">{{ stats.agenda }}</div>
+      <div class="stat-label">Agenda</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon gold"><i class="fas fa-certificate"></i></div>
+    <div>
+      <div class="stat-value" data-target="{{ stats.sertifikat }}">{{ stats.sertifikat }}</div>
+      <div class="stat-label">Sertifikat</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon brown"><i class="fas fa-file-alt"></i></div>
+    <div>
+      <div class="stat-value" data-target="{{ stats.proposal }}">{{ stats.proposal }}</div>
+      <div class="stat-label">Proposal</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon amber"><i class="fas fa-users"></i></div>
+    <div>
+      <div class="stat-value" data-target="{{ stats.anggota }}">{{ stats.anggota }}</div>
+      <div class="stat-label">Anggota Aktif</div>
+    </div>
+  </div>
+</div>
+
+<!-- Main grid -->
+<div class="dashboard-grid">
+  <!-- Recent Surat Masuk -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fas fa-inbox"></i> Surat Masuk Terbaru
+      </div>
+      <a href="{{ url_for('surat_masuk_page') }}" class="btn btn-secondary btn-sm">
+        Lihat Semua <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+    <div class="card-body">
+      {% if recent_surat %}
+        <div class="recent-list">
+          {% for s in recent_surat %}
+          <div class="recent-item">
+            <div class="recent-item-icon">
+              <i class="fas fa-envelope"></i>
+            </div>
+            <div class="recent-item-info">
+              <div class="recent-item-title">{{ s.perihal }}</div>
+              <div class="recent-item-sub">
+                <i class="fas fa-user"></i> {{ s.pengirim }} &nbsp;|&nbsp;
+                <i class="fas fa-calendar"></i> {{ s.tanggal }}
+              </div>
+            </div>
+            <span class="badge {% if s.status=='Selesai' %}badge-success{% elif s.status=='Diproses' %}badge-warning{% else %}badge-default{% endif %}">
+              {{ s.status }}
+            </span>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding: 32px;">
+          <i class="fas fa-inbox"></i>
+          <p>Belum ada surat masuk</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Upcoming Agenda -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fas fa-calendar-alt"></i> Agenda Mendatang
+      </div>
+      <a href="{{ url_for('agenda_page') }}" class="btn btn-secondary btn-sm">
+        Semua
+      </a>
+    </div>
+    <div class="card-body">
+      {% if upcoming %}
+        <div class="agenda-upcoming">
+          {% for a in upcoming %}
+          {% set parts = a.tanggal.split('-') %}
+          {% set months = ['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'] %}
+          <div class="agenda-card">
+            <div class="agenda-date-block">
+              <span class="day">{{ parts[2] }}</span>
+              <span class="month">{{ months[parts[1]|int] }}</span>
+            </div>
+            <div class="agenda-info">
+              <div class="agenda-title">{{ a.judul }}</div>
+              <div class="agenda-meta">
+                <i class="fas fa-clock"></i> {{ a.waktu }} &nbsp;|&nbsp;
+                <i class="fas fa-map-marker-alt"></i> {{ a.tempat }}
+              </div>
+              <div style="margin-top:4px">
+                <span class="kat-badge kat-{{ a.kategori }}">{{ a.kategori }}</span>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding:32px;">
+          <i class="fas fa-calendar-times"></i>
+          <p>Tidak ada agenda mendatang</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Quick Nav Cards -->
+<div style="margin-top: 22px;">
+  <h2 style="font-family:'Playfair Display',serif; font-size:17px; color:var(--text-dark); margin-bottom:14px;">
+    <i class="fas fa-th" style="color:var(--gold-500)"></i> Menu Cepat
+  </h2>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:14px;">
+    {% set menus = [
+      ('Surat Masuk',    'surat_masuk_page',    'fa-inbox',        'gold'),
+      ('Surat Keluar',   'surat_keluar_page',   'fa-paper-plane',  'brown'),
+      ('Agenda',         'agenda_page',          'fa-calendar-alt', 'amber'),
+      ('Sertifikat',     'sertifikat_page',      'fa-certificate',  'gold'),
+      ('Proposal',       'proposal_page',        'fa-file-alt',     'brown'),
+      ('Anggota',        'anggota_page',         'fa-users',        'amber'),
+    ] %}
+    {% for label, ep, icon, color in menus %}
+    <a href="{{ url_for(ep) }}" style="
+      background:var(--white);
+      border:1px solid var(--border);
+      border-radius:var(--radius-md);
+      padding:20px 16px;
+      display:flex; flex-direction:column; align-items:center; gap:10px;
+      text-align:center; transition:all .25s ease;
+      text-decoration:none; color:var(--text-dark);"
+      onmouseover="this.style.borderColor='var(--gold-400)';this.style.transform='translateY(-3px)';this.style.boxShadow='var(--shadow-md)'"
+      onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)';this.style.boxShadow=''">
+      <div class="stat-icon {{ color }}" style="width:48px;height:48px;font-size:20px;">
+        <i class="fas {{ icon }}"></i>
+      </div>
+      <span style="font-weight:600; font-size:13px;">{{ label }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %} — Tambah Proposal{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i></a>
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  <a href="{{ url_for('proposal_page') }}">Proposal</a>
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  <span class="current">Tambah</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title"><i class="fas fa-file-plus" style="color:var(--gold-500);font-size:20px"></i> Tambah Proposal</h1>
+    <p class="page-subtitle">Daftarkan proposal kegiatan baru</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:760px">
+  <div class="card-header">
+    <div class="card-title"><i class="fas fa-edit"></i> Formulir Proposal</div>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Nomor Proposal *</label>
+          <input type="text" name="nomor" class="form-control" required placeholder="PROP/001/LDK-ER/I/2025">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal Pengajuan *</label>
+          <input type="date" name="tanggal_pengajuan" class="form-control" required>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Judul Kegiatan *</label>
+          <input type="text" name="judul" class="form-control" required placeholder="Nama kegiatan yang diajukan">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Penanggung Jawab *</label>
+          <input type="text" name="penanggung_jawab" class="form-control" required placeholder="Divisi / nama PJ">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Anggaran (Rp)</label>
+          <input type="number" name="anggaran" class="form-control" min="0" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-control">
+            <option value="Draf">Draf</option>
+            <option value="Proses Review">Proses Review</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;gap:12px">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+        <a href="{{ url_for('proposal_page') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

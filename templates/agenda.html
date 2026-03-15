@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %} — Kalender Agenda{% endblock %}
+{% block head %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/6.1.8/index.global.min.css" rel="stylesheet">
+<style>
+  .fc { font-family: 'Nunito', sans-serif; font-size: 13px; }
+  .fc .fc-toolbar-title { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--text-dark); }
+  .fc .fc-button { background: var(--gold-500) !important; border-color: var(--gold-400) !important; color: var(--brown-900) !important; font-weight: 600 !important; font-size: 12px !important; border-radius: 6px !important; }
+  .fc .fc-button:hover { background: var(--gold-400) !important; }
+  .fc .fc-button-active { background: var(--brown-600) !important; border-color: var(--brown-600) !important; color: white !important; }
+  .fc .fc-daygrid-day.fc-day-today { background: rgba(212,160,23,.1) !important; }
+  .fc .fc-col-header-cell-cushion { color: var(--text-mid); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .5px; }
+  .fc .fc-daygrid-day-number { color: var(--text-dark); font-weight: 600; }
+  .fc-event { border-radius: 5px !important; font-size: 11px !important; font-weight: 600 !important; padding: 2px 5px !important; border: none !important; }
+  .fc .fc-scrollgrid { border-color: var(--border) !important; }
+  .fc td, .fc th { border-color: var(--cream-300) !important; }
+</style>
+{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i></a>
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  <span class="current">Kalender Agenda</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title"><i class="fas fa-calendar-alt" style="color:var(--gold-500);font-size:20px"></i> Kalender Agenda</h1>
+    <p class="page-subtitle">Pantau dan kelola seluruh agenda kegiatan LDK</p>
+  </div>
+  <a href="{{ url_for('tambah_agenda') }}" class="btn btn-primary">
+    <i class="fas fa-plus"></i> Tambah Agenda
+  </a>
+</div>
+
+<div class="agenda-layout">
+  <!-- Calendar -->
+  <div class="card">
+    <div class="card-body">
+      <div id="calendar"></div>
+    </div>
+  </div>
+
+  <!-- Agenda List -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fas fa-list-ul"></i> Semua Agenda</div>
+        <span class="badge badge-gold">{{ agenda_list|length }}</span>
+      </div>
+      <div class="card-body" style="padding:0">
+        {% if agenda_list %}
+        <div style="max-height:520px;overflow-y:auto">
+          {% for a in agenda_list %}
+          {% set parts = a.tanggal.split('-') %}
+          {% set months = ['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'] %}
+          <div style="display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid var(--cream-300);transition:background .2s" 
+               onmouseover="this.style.background='var(--cream-100)'" onmouseout="this.style.background=''">
+            <div class="agenda-date-block" style="width:42px;height:42px;flex-shrink:0">
+              <span class="day">{{ parts[2] }}</span>
+              <span class="month">{{ months[parts[1]|int] }}</span>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600;font-size:13px;color:var(--text-dark)">{{ a.judul }}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">
+                <i class="fas fa-clock"></i> {{ a.waktu }} &nbsp;
+                <i class="fas fa-map-marker-alt"></i> {{ a.tempat }}
+              </div>
+              <span class="kat-badge kat-{{ a.kategori }}" style="margin-top:4px;display:inline-block">{{ a.kategori }}</span>
+            </div>
+            <a href="{{ url_for('edit_agenda', id=a.id) }}" class="btn btn-warning btn-sm" style="color: white; background-color: #C8860A; border: none; text-align: center; border-radius: 4px; padding: 4px 8px;">
+            <i class="fas fa-edit"></i>
+          </a>
+          <a href="{{ url_for('hapus_agenda', id=a.id) }}" class="btn btn-danger btn-sm btn-delete" style="text-align: center; border-radius: 4px; padding: 4px 8px;">
+            <i class="fas fa-trash"></i>
+          </a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="fas fa-calendar-times"></i>
+          <p>Belum ada agenda</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/6.1.8/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const calendarEl = document.getElementById('calendar');
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'dayGridMonth',
+    locale: 'id',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,listWeek'
+    },
+    events: '/api/agenda',
+    eventClick: function(info) {
+      alert(`📅 ${info.event.title}\n📍 ${info.event.extendedProps.tempat}\n🏷️ ${info.event.extendedProps.kategori}`);
+    },
+    height: 'auto',
+    aspectRatio: 1.5,
+  });
+  calendar.render();
+});
+</script>
+{% endblock %}

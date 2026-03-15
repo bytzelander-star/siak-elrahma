@@ -1,0 +1,27 @@
+{
+  // 1. Menyembunyikan folder dari Sidebar Explorer biar rapi
+  "files.exclude": {
+    "**/.env": true,
+    "**/venv": true,
+    "**/.venv": true,
+    "**/__pycache__": true,
+    "**/.git": true
+  },
+
+  // 2. Mencegah fitur Search (Ctrl+Shift+F) mencari ke dalam folder ini
+  "search.exclude": {
+    "**/.env": true,
+    "**/venv": true,
+    "**/.venv": true,
+    "**/__pycache__": true
+  },
+
+  // 3. (Paling Penting) Mencegah VS Code memantau perubahan file di folder ini
+  "files.watcherExclude": {
+    "**/.env/**": true,
+    "**/venv/**": true,
+    "**/.venv/**": true,
+    "**/__pycache__/**": true,
+    "**/.git/**": true
+  }
+}

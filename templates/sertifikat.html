@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %} — Nomor Sertifikat{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i></a>
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  <span class="current">Nomor Sertifikat</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title"><i class="fas fa-certificate" style="color:var(--gold-500);font-size:20px"></i> Nomor Sertifikat</h1>
+    <p class="page-subtitle">Penomoran dan pencatatan sertifikat kegiatan</p>
+  </div>
+  <a href="{{ url_for('tambah_sertifikat') }}" class="btn btn-primary">
+    <i class="fas fa-plus"></i> Tambah Sertifikat
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><i class="fas fa-award"></i> Daftar Sertifikat</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <div style="position:relative;">
+        <i class="fas fa-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px"></i>
+        <input type="text" id="tableSearch" placeholder="Cari sertifikat..." class="form-control" style="padding-left:32px;height:36px;font-size:13px;width:200px">
+      </div>
+      <span class="badge badge-gold">{{ sertifikat_list|length }} entri</span>
+    </div>
+  </div>
+  <div class="card-body" style="padding:0">
+    {% if sertifikat_list %}
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nomor Sertifikat</th>
+            <th>Nama Kegiatan</th>
+            <th>Nama Penerima</th>
+            <th>Tanggal</th>
+            <th>Jenis</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sertifikat_list %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td><span class="sert-nomor">{{ s.nomor }}</span></td>
+            <td style="font-weight:500">{{ s.nama_kegiatan }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="width:28px;height:28px;background:linear-gradient(135deg,var(--gold-500),var(--brown-400));border-radius:50%;display:grid;place-items:center;color:var(--brown-900);font-size:11px;font-weight:700;flex-shrink:0">
+                  {{ s.nama_penerima[0] }}
+                </div>
+                {{ s.nama_penerima }}
+              </div>
+            </td>
+            <td class="text-muted">{{ s.tanggal }}</td>
+            <td>
+              <span class="badge {% if s.jenis=='Peserta' %}badge-info{% elif s.jenis=='Panitia' %}badge-gold{% else %}badge-success{% endif %}">
+                {{ s.jenis }}
+              </span>
+            </td>
+            <td>
+              <a href="{{ url_for('hapus_sertifikat', id=s.id) }}" class="btn btn-danger btn-sm btn-delete">
+                <i class="fas fa-trash"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-certificate"></i>
+      <p>Belum ada data sertifikat</p>
+      <span>Klik tombol "+ Tambah Sertifikat" untuk menambahkan data</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

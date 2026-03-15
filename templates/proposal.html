@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %} — Data Proposal{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i></a>
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  <span class="current">Data Proposal</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title"><i class="fas fa-file-alt" style="color:var(--gold-500);font-size:20px"></i> Data Proposal</h1>
+    <p class="page-subtitle">Kelola pengajuan proposal kegiatan dan anggaran</p>
+  </div>
+  <a href="{{ url_for('tambah_proposal') }}" class="btn btn-primary">
+    <i class="fas fa-plus"></i> Tambah Proposal
+  </a>
+</div>
+
+<!-- Summary cards -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px">
+  {% set total_anggaran = proposal_list | sum(attribute='anggaran') %}
+  {% set disetujui = proposal_list | selectattr('status','equalto','Disetujui') | list | length %}
+  {% set proses = proposal_list | selectattr('status','equalto','Proses Review') | list | length %}
+  <div class="stat-card">
+    <div class="stat-icon gold"><i class="fas fa-file-alt"></i></div>
+    <div>
+      <div class="stat-value">{{ proposal_list|length }}</div>
+      <div class="stat-label">Total Proposal</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon brown"><i class="fas fa-check-circle"></i></div>
+    <div>
+      <div class="stat-value">{{ disetujui }}</div>
+      <div class="stat-label">Disetujui</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon amber"><i class="fas fa-clock"></i></div>
+    <div>
+      <div class="stat-value">{{ proses }}</div>
+      <div class="stat-label">Review</div>
+    </div>
+  </div>
+  <div class="stat-card" style="grid-column:span 1">
+    <div class="stat-icon gold"><i class="fas fa-coins"></i></div>
+    <div>
+      <div class="stat-value" style="font-size:18px">Rp {{ "{:,.0f}".format(total_anggaran) }}</div>
+      <div class="stat-label">Total Anggaran</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><i class="fas fa-list"></i> Daftar Proposal</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <div style="position:relative;">
+        <i class="fas fa-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px"></i>
+        <input type="text" id="tableSearch" placeholder="Cari proposal..." class="form-control" style="padding-left:32px;height:36px;font-size:13px;width:200px">
+      </div>
+    </div>
+  </div>
+  <div class="card-body" style="padding:0">
+    {% if proposal_list %}
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nomor</th>
+            <th>Judul Kegiatan</th>
+            <th>Penanggung Jawab</th>
+            <th>Anggaran</th>
+            <th>Tanggal Pengajuan</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in proposal_list %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td><span class="sert-nomor">{{ p.nomor }}</span></td>
+            <td style="font-weight:600;max-width:200px">{{ p.judul }}</td>
+            <td class="text-muted">{{ p.penanggung_jawab }}</td>
+            <td>
+              <span class="budget-display">Rp {{ "{:,.0f}".format(p.anggaran) }}</span>
+            </td>
+            <td class="text-muted">{{ p.tanggal_pengajuan }}</td>
+            <td>
+              <span class="badge 
+                {% if p.status=='Disetujui' %}badge-success
+                {% elif p.status=='Proses Review' %}badge-warning
+                {% elif p.status=='Draf' %}badge-default
+                {% else %}badge-info{% endif %}">
+                {{ p.status }}
+              </span>
+            </td>
+            <td>
+              <a href="{{ url_for('hapus_proposal', id=p.id) }}" class="btn btn-danger btn-sm btn-delete">
+                <i class="fas fa-trash"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-file-alt"></i>
+      <p>Belum ada data proposal</p>
+      <span>Klik tombol "+ Tambah Proposal" untuk menambahkan data</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

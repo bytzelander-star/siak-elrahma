@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %} — Surat Masuk{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i></a>
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  <span>Surat-Menyurat</span>
+  <i class="fas fa-chevron-right" style="font-size:10px;color:var(--text-muted)"></i>
+  <span class="current">Surat Masuk</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title"><i class="fas fa-inbox" style="color:var(--gold-500);font-size:20px"></i> Surat Masuk</h1>
+    <p class="page-subtitle">Kelola seluruh surat masuk organisasi</p>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <a href="{{ url_for('surat_keluar_page') }}" class="btn btn-secondary">
+      <i class="fas fa-paper-plane"></i> Surat Keluar
+    </a>
+    <a href="{{ url_for('tambah_surat_masuk') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Tambah Surat
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><i class="fas fa-list"></i> Daftar Surat Masuk</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <div style="position:relative;">
+        <i class="fas fa-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px"></i>
+        <input type="text" id="tableSearch" placeholder="Cari surat..." class="form-control" style="padding-left:32px;height:36px;font-size:13px;width:200px">
+      </div>
+      <span class="badge badge-gold">{{ surat_list|length }} surat</span>
+    </div>
+  </div>
+  <div class="card-body" style="padding:0">
+    {% if surat_list %}
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nomor Surat</th>
+            <th>Tanggal</th>
+            <th>Perihal</th>
+            <th>Pengirim</th>
+            <th>Status</th>
+            <th>Lampiran Bukti</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in surat_list %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td><span class="sert-nomor">{{ s.nomor }}</span></td>
+            <td class="text-muted">{{ s.tanggal }}</td>
+            <td style="font-weight:500">{{ s.perihal }}</td>
+            <td class="text-muted"><i class="fas fa-user" style="margin-right:4px;color:var(--gold-500)"></i>{{ s.pengirim }}</td>
+            <td>
+              <span class="badge {% if s.status=='Selesai' %}badge-success{% elif s.status=='Diproses' %}badge-warning{% else %}badge-default{% endif %}">
+                {{ s.status }}
+              </span>
+            </td>
+            <td>
+              {% if s.file_bukti %}
+              <a href="{{ url_for('static', filename='uploads/' ~ s.file_bukti) }}" target="_blank" class="btn btn-sm btn-info" style="background-color: #D4A017; color: white; border: none;">
+                Lihat Dokumen
+              </a>
+              {% else %}
+              <span style="color: gray; font-style: italic;">Tidak ada lampiran</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('edit_surat_masuk', id=s.id) }}" class="btn btn-warning btn-sm" style="color: white; background-color: #C8860A; border: none;">
+                <i class="fas fa-edit"></i>
+              </a>
+              <a href="{{ url_for('hapus_surat_masuk', id=s.id) }}" class="btn btn-danger btn-sm btn-delete">
+                <i class="fas fa-trash"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-inbox"></i>
+      <p>Belum ada surat masuk</p>
+      <span>Klik tombol "+ Tambah Surat" untuk menambahkan data</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
